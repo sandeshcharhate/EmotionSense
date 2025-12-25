@@ -15,5 +15,9 @@ models/
 
 .DS_Store
 
-data/
+
+data/raw/
 *.csv
+*.zip
+*.h5
+*.keras
