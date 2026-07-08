@@ -1,24 +1,33 @@
-import mediapipe as mp
 import cv2
 
-mp_face = mp.solutions.face_detection
-
 class FaceDetector:
+
     def __init__(self):
-        self.detector = mp_face.FaceDetection(model_selection=0, min_detection_confidence=0.6)
+        self.detector = cv2.CascadeClassifier(
+            cv2.data.haarcascades +
+            "haarcascade_frontalface_default.xml"
+        )
 
-    def detect(self, frame):
-        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        results = self.detector.process(rgb)
+    def detect(self, image):
 
-        faces = []
-        if results.detections:
-            h, w, _ = frame.shape
-            for det in results.detections:
-                bbox = det.location_data.relative_bounding_box
-                x = int(bbox.xmin * w)
-                y = int(bbox.ymin * h)
-                bw = int(bbox.width * w)
-                bh = int(bbox.height * h)
-                faces.append((x, y, bw, bh))
-        return faces
+        # image is RGB from Streamlit
+        gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
+
+        faces = self.detector.detectMultiScale(
+            gray,
+            scaleFactor=1.1,
+            minNeighbors=5,
+            minSize=(50, 50)
+        )
+
+        if len(faces) == 0:
+            return None
+
+        # Largest face
+        faces = sorted(faces, key=lambda f: f[2] * f[3], reverse=True)
+
+        x, y, w, h = faces[0]
+
+        face = image[y:y+h, x:x+w]
+
+        return face, (x, y, w, h)

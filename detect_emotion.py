@@ -1,6 +1,6 @@
 import cv2
 from src.face_detection.mediapipe_detector import FaceDetector
-from src.preprocessing.preprocess_face import preprocess_face
+from preprocessing.preprocess import preprocess_face
 from src.inference.emotion_predictor import EmotionPredictor
 from src.inference.temporal_smoothing import EmotionSmoother
 from src.feedback.voice_feedback import VoiceFeedback

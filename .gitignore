@@ -1,23 +1,13 @@
 __pycache__/
 *.pyc
-*.pyo
-*.log
+
+.venv/
+venv/
 
 .env
-venv/
-.env/
 
-models/
-*.h5
-*.keras
+data/
+
+*.csv
 
 .ipynb_checkpoints/
-
-.DS_Store
-
-
-data/raw/
-*.csv
-*.zip
-*.h5
-*.keras
