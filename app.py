@@ -4,9 +4,13 @@ import pandas as pd
 from PIL import Image
 from src.predict import predict_emotion
 import plotly.express as px
-from streamlit_webrtc import webrtc_streamer
-from src.live.webcam_processor import EmotionProcessor
+import os
 
+DEPLOY = os.getenv("DEPLOY", "False") == "True"
+
+if not DEPLOY:
+    from streamlit_webrtc import webrtc_streamer
+    from src.live.webcam_processor import EmotionProcessor
 # ---------------- PAGE CONFIG ---------------- #
 st.set_page_config(
     page_title="EmotionSense",
@@ -70,7 +74,17 @@ Upload an image or capture one using your webcam to analyze facial emotions usin
 if "history" not in st.session_state:
     st.session_state.history = []
 
-tab1, tab2, tab3 = st.tabs(["📷 Detection", "LiveWebcam" , "📊 Analytics"])
+if DEPLOY:
+    tab1, tab2 = st.tabs([
+        "📷 Detection",
+        "📊 Analytics"
+    ])
+else:
+    tab1, tab2, tab3 = st.tabs([
+        "📷 Detection",
+        "🎥 Live Webcam",
+        "📊 Analytics"
+    ])
 
 # ===================================================
 # Detection Tab
@@ -162,24 +176,28 @@ with tab1:
 # ===================================================
 #Webcam Tab
 # ===================================================
-with tab2:
+if not DEPLOY:
 
-    st.header("🎥 Live Emotion Detection")
+    with tab2:
 
-    webrtc_streamer(
-        key="emotion",
-        video_processor_factory=EmotionProcessor,
-        media_stream_constraints={
-            "video": True,
-            "audio": False
-        }
-    )
+        st.header("🎥 Live Emotion Detection")
+
+        webrtc_streamer(
+            key="emotion",
+            video_processor_factory=EmotionProcessor,
+            media_stream_constraints={
+                "video": True,
+                "audio": False
+            }
+        )
 
 # ===================================================
 # Analytics Tab
 # ===================================================
 
-with tab3:
+analytics_tab = tab2 if DEPLOY else tab3
+
+with analytics_tab:
 
     st.header("📊 Session Analytics")
 
