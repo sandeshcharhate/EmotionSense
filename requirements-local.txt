@@ -1,0 +1,4 @@
+-r requirements.txt
+
+streamlit-webrtc==0.62.4
+av==14.4.0
